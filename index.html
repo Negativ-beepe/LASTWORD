@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word Counter</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        #count-block {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        #count-block button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #count-block button svg {
+            width: 18px;  
+            height: 18px;
+            transition: fill 0.2s, transform 0.2s;
+            fill: gray; 
+        }
+
+        #count-block button:hover svg {
+            fill: var(--accent-color); 
+            transform: scale(1.15); 
+        }
+
+        #count-block button:focus {
+            outline: none;
+        }
+
+        #word-count {
+            font-weight: bold;
+            font-size: 20px; /* сделал больше */
+            color: rgba(255, 255, 255, 0.5); /* сделал прозрачнее */
+            line-height: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="word-counter-display">
+        <div id="count-block">
+            
+            <!-- Настройки -->
+            <button id="settings-button" title="Настройки">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                    <path d="M19.4 13a7.962 7.962 0 0 0 .1-2l2.1-1.6-2-3.5-2.5.5a8.12 8.12 0 0 0-1.7-1l-.4-2.6h-4l-.4 2.6a8.12 8.12 0 0 0-1.7 1l-2.5-.5-2 3.5 2.1 1.6a7.962 7.962 0 0 0 .1 2l-2.1 1.6 2 3.5 2.5-.5c.5.4 1.1.7 1.7 1l.4 2.6h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5.5 2-3.5-2.1-1.6zM12 15.5A3.5 3.5 0 1 1 15.5 12 3.5 3.5 0 0 1 12 15.5z"/>
+                </svg>
+            </button>
+            
+            <!-- Счётчик -->
+            <span id="word-count">0</span>
+            
+            <!-- Удалить -->
+            <button id="clear-button" title="Очистить текст">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                    <path d="M3 6h18v2H3V6zm2 3h14l-1.5 12.5a1 1 0 0 1-1 .5H7a1 1 0 0 1-1-.5L4 9zm5 2v8h2v-8H9zm4 0v8h2v-8h-2z"/>
+                </svg>
+            </button>
+            
+            <!-- Копировать -->
+            <button id="copy-button" title="Скопировать текст (с заменами)">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                    <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v16h14c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 18H8V7h11v16z"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <textarea id="text-area"></textarea>
+        
+        <div id="text-display"></div>
+        
+        <div id="custom-cursor"></div>
+    </div>
+
+    <div id="settings-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <h2>Настройки</h2>
+            
+            <div class="setting-group">
+                <h3>Функционал</h3>
+                <div class="setting-item">
+                    <label for="t9-enabled">Включить автозамену (T9)</label>
+                    <input type="checkbox" id="t9-enabled" checked>
+                </div>
+                <div class="setting-item">
+                    <label for="sound-enabled">Звук печати (клик)</label>
+                    <input type="checkbox" id="sound-enabled" checked>
+                </div>
+            </div>
+
+            <div class="setting-group">
+                <h3>Плавность</h3>
+                <div class="setting-item">
+                    <label for="smooth-typing-enabled">Плавное появление букв</label>
+                    <input type="checkbox" id="smooth-typing-enabled" checked>
+                </div>
+                <div class="setting-item">
+                    <label for="smooth-cursor-enabled">Плавное движение каретки</label>
+                    <input type="checkbox" id="smooth-cursor-enabled" checked>
+                </div>
+            </div>
+
+            <div class="setting-group">
+                <h3>Словарь T9 (формат: ч=я, щ=ш)</h3>
+                <textarea id="t9-dictionary"></textarea>
+            </div>
+            
+        </div>
+    </div>
+    
+    <div id="confirm-modal" class="modal">
+        <div class="modal-content">
+            <h2>Подтверждение</h2>
+            <p>Ты уверен что хочешь полностью <b>удалить</b> весь текст?</p>
+            
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+                <button id="cancel-delete" style="padding: 10px 20px; border: 1px solid rgba(255, 255, 255, 0.2); background: transparent; color: white; border-radius: 4px; cursor: pointer; transition: background 0.2s;">
+                    Нет, оставить
+                </button>
+                <button id="confirm-delete" style="padding: 10px 20px; border: 1px solid var(--accent-color); background: var(--accent-color); color: white; border-radius: 4px; cursor: pointer; transition: background 0.2s;">
+                    Да, удалить текст!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
